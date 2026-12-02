@@ -1,3 +1,13 @@
+datasets/*
+# делаем исключение для словаря данных
+!datasets/Carvana_Data_Dictionary.txt
+
+.venv/
+.vscode/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+*ml_4.ipynb
 # Prerequisites
 *.d
 
