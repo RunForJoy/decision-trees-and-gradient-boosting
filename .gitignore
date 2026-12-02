@@ -1,3 +1,4 @@
+sketch.md
 datasets/*
 # делаем исключение для словаря данных
 !datasets/Carvana_Data_Dictionary.txt
