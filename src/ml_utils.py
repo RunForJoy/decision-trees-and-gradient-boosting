@@ -166,16 +166,20 @@ def plot_models_roc_curves(
     plt.show()
 
 
-# стилизация таблицы: подсветка лучших показателей валидации и минимального времени обучения
 def highlight_best_metrics(df):
+    """Подсвечивает лучшую модель по качеству на валидации и самую быструю по времени обучения.
+    Применяется к сводной таблице comparison_df через df.style.apply(..., axis=None).
+    Ожидает наличие столбцов 'Gini (Valid)' и 'Время обучения (сек)':
+    - зеленым цветом выделяются максимальные показатели ROC AUC (Valid) и Gini (Valid);
+    - синим цветом выделяется минимальное время обучения."""
     styles = pd.DataFrame("", index=df.index, columns=df.columns)
-    best_valid_idx = df["Gini (Valid)"].idxmax()
-    fastest_idx = df["Время обучения (сек)"].idxmin()
+    best_model_name = df["Gini (Valid)"].idxmax()
+    fastest_model_name = df["Время обучения (сек)"].idxmin()
 
-    styles.loc[best_valid_idx, ["Модель", "ROC AUC (Valid)", "Gini (Valid)"]] = (
+    styles.loc[best_model_name, ["ROC AUC (Valid)", "Gini (Valid)"]] = (
         "background-color: #d1fae5; font-weight: bold; color: #065f46"
     )
-    styles.loc[fastest_idx, "Время обучения (сек)"] = (
+    styles.loc[fastest_model_name, "Время обучения (сек)"] = (
         "background-color: #dbeafe; font-weight: bold; color: #1e3a8a"
     )
     return styles
