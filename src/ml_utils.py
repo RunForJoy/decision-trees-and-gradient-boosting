@@ -1,6 +1,7 @@
 # стандартная библиотека Python
 import os
 import pickle
+import time
 
 # сторонние библиотеки
 import matplotlib.pyplot as plt
@@ -165,17 +166,38 @@ def plot_models_roc_curves(
     plt.show()
 
 
-def highlight_family_winners(df):
-    # извлекаю базовое имя семейства моделей для внутренней группировки
-    families = df["Алгоритм"].str.split(r"_|\s\(").str[0]
-
-    # нахожу максимальный балл джини внутри каждого семейства
-    max_gini = df.groupby(families)["Gini Score"].transform("max")
-    is_winner = df["Gini Score"] == max_gini
-
-    # создаю матрицу стилей такого же размера, как исходная таблица
+# стилизация таблицы: подсветка лучших показателей валидации и минимального времени обучения
+def highlight_best_metrics(df):
     styles = pd.DataFrame("", index=df.index, columns=df.columns)
-    styles.loc[is_winner, :] = (
-        "background-color: rgba(46, 204, 113, 0.2); font-weight: bold;"
+    best_valid_idx = df["Gini (Valid)"].idxmax()
+    fastest_idx = df["Время обучения (сек)"].idxmin()
+
+    styles.loc[best_valid_idx, ["Модель", "ROC AUC (Valid)", "Gini (Valid)"]] = (
+        "background-color: #d1fae5; font-weight: bold; color: #065f46"
+    )
+    styles.loc[fastest_idx, "Время обучения (сек)"] = (
+        "background-color: #dbeafe; font-weight: bold; color: #1e3a8a"
     )
     return styles
+
+
+def evaluate_boosting_model(name, model, X_tr, y_tr, X_val, y_val):
+    start_time = time.perf_counter()
+    model.fit(X_tr, y_tr)
+    fit_time = time.perf_counter() - start_time
+
+    roc_train = float(roc_auc_score(y_tr, model.predict_proba(X_tr)[:, 1]))
+    roc_valid = float(roc_auc_score(y_val, model.predict_proba(X_val)[:, 1]))
+
+    gini_train = 2 * roc_train - 1
+    gini_valid = 2 * roc_valid - 1
+
+    return {
+        "Модель": name,
+        "Время обучения (сек)": round(fit_time, 3),
+        "ROC AUC (Train)": round(roc_train, 4),
+        "Gini (Train)": round(gini_train, 4),
+        "ROC AUC (Valid)": round(roc_valid, 4),
+        "Gini (Valid)": round(gini_valid, 4),
+        "Разрыв Gini (Train - Valid)": round(gini_train - gini_valid, 4),
+    }
