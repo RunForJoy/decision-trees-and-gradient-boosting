@@ -1,9 +1,10 @@
+catboost_info/
+*copy.ipynb
+
 image.png
 *image.png
-ml_5 copy.ipynb
 diagram_Hgini.svg
 diagram.svg
-ml5_ex.ipynb
 ML5.pdf
 sketch.md
 datasets/*
@@ -14,6 +15,7 @@ datasets/*
 .vscode/
 __pycache__/
 *.pyc
+checkpoints
 .ipynb_checkpoints/
 *ml_4.ipynb
 # Prerequisites
